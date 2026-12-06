@@ -1,13 +1,96 @@
 {
   "note": "Анықтамалық шамамен мәндер. Нақты есеп үшін ҚР нормативтік құжаттары мен өндіруші паспортын қолданыңыз.",
   "materials": [
-    { "id": "plaster", "name": "Цемент-құм сылақ", "lambda": 0.93, "density": 1800, "strength": "М50–М100" },
-    { "id": "brick", "name": "Керамикалық кірпіш", "lambda": 0.81, "density": 1800, "strength": "М100–М200" },
-    { "id": "aerated", "name": "Газбетон (D500)", "lambda": 0.14, "density": 500, "strength": "B2.5" },
-    { "id": "concrete", "name": "Темірбетон", "lambda": 2.04, "density": 2500, "strength": "B20–B40" },
-    { "id": "mineralwool", "name": "Минерал мақта", "lambda": 0.04, "density": 100, "strength": "—" },
-    { "id": "eps", "name": "Пенополистирол (EPS)", "lambda": 0.038, "density": 25, "strength": "—" },
-    { "id": "wood", "name": "Қарағай (талшық бойымен емес)", "lambda": 0.14, "density": 500, "strength": "~ 30 МПа иілуге" },
-    { "id": "gkl", "name": "Гипсокартон", "lambda": 0.21, "density": 800, "strength": "—" }
+    {
+      "id": "plaster",
+      "name": "Цемент-құм сылақ",
+      "lambda": 0.93,
+      "density": 1800,
+      "strength": "М50–М100"
+    },
+    {
+      "id": "brick",
+      "name": "Керамикалық кірпіш",
+      "lambda": 0.81,
+      "density": 1800,
+      "strength": "М100–М200"
+    },
+    {
+      "id": "aerated",
+      "name": "Газбетон (D500)",
+      "lambda": 0.14,
+      "density": 500,
+      "strength": "B2.5"
+    },
+    {
+      "id": "concrete",
+      "name": "Темірбетон",
+      "lambda": 2.04,
+      "density": 2500,
+      "strength": "B20–B40"
+    },
+    {
+      "id": "mineralwool",
+      "name": "Минерал мақта",
+      "lambda": 0.04,
+      "density": 100,
+      "strength": "—"
+    },
+    {
+      "id": "eps",
+      "name": "Пенополистирол (EPS)",
+      "lambda": 0.038,
+      "density": 25,
+      "strength": "—"
+    },
+    {
+      "id": "wood",
+      "name": "Қарағай (талшық бойымен емес)",
+      "lambda": 0.14,
+      "density": 500,
+      "strength": "~ 30 МПа иілуге"
+    },
+    {
+      "id": "gkl",
+      "name": "Гипсокартон",
+      "lambda": 0.21,
+      "density": 800,
+      "strength": "—"
+    },
+    {
+      "id": "xps",
+      "name": "Экструдталған пенополистирол (XPS)",
+      "lambda": 0.032,
+      "density": 35,
+      "strength": "—"
+    },
+    {
+      "id": "silicate",
+      "name": "Силикат кірпіш",
+      "lambda": 0.87,
+      "density": 1800,
+      "strength": "М100–М200"
+    },
+    {
+      "id": "steel",
+      "name": "Құрылыс болаты",
+      "lambda": 58,
+      "density": 7850,
+      "strength": "аққыштық шегі ~235 МПа (S235)"
+    },
+    {
+      "id": "glass",
+      "name": "Терезе әйнегі",
+      "lambda": 0.76,
+      "density": 2500,
+      "strength": "—"
+    },
+    {
+      "id": "granite",
+      "name": "Гранит",
+      "lambda": 3.49,
+      "density": 2800,
+      "strength": "сығылуға ~100–250 МПа"
+    }
   ]
 }

@@ -32,7 +32,7 @@ function md(node, text) {
       { left: '$', right: '$', display: false }, { left: '\\(', right: '\\)', display: false }] });
   } catch { /* формула көрсетілмесе, мәтін қалады */ }
 }
-const loading = (node) => { node.hidden = false; node.innerHTML = '<span class="typing"><i></i><i></i><i></i></span>'; };
+const loading = (node, msg = '') => { node.hidden = false; node.innerHTML = (msg ? `<p class="hint">${msg}</p>` : '') + '<span class="typing"><i></i><i></i><i></i></span>'; };
 async function run(btn, fn) { btn.disabled = true; try { await fn(); } catch (e) { toast(e.message); } finally { btn.disabled = false; } }
 const getMod = (id) => modules.find((m) => m.id === id);
 
@@ -71,7 +71,7 @@ function selectModule(id) {
   $('#genOut').hidden = true; $('#quizBox').hidden = true;
 }
 $$('[data-gen]').forEach((b) => (b.onclick = () => run(b, async () => {
-  const out = $('#genOut'); loading(out);
+  const out = $('#genOut'); loading(out, 'Жауап дайындалып жатыр… (10–20 секунд)');
   try { md(out, (await post('/api/generate', { moduleId: currentId, kind: b.dataset.gen })).text); }
   catch (e) { out.hidden = true; throw e; }
 })));
@@ -98,7 +98,7 @@ $('#noteFile').onchange = (e) => {
 
 /* ---------- Тест ---------- */
 $('#quizBtn').onclick = (e) => run(e.target, async () => {
-  const box = $('#quizBox'); loading(box);
+  const box = $('#quizBox'); loading(box, 'Тест дайындалып жатыр… (10–20 секунд)');
   try { const { items } = await post('/api/quiz', { moduleId: currentId }); runQuiz(items, box); }
   catch (err) { box.hidden = true; throw err; }
 });
@@ -197,20 +197,32 @@ $('#target').oninput = renderWall;
 $('#wallAsk').onclick = (e) => run(e.target, async () => {
   const { R, U, valid } = calc(); const out = $('#wallOut');
   if (!valid.length) return toast('Кемінде бір қабат қосыңыз.');
-  loading(out);
+  loading(out, 'Сараптама дайындалып жатыр…');
   try { md(out, (await post('/api/wall', { layers: valid, R, U, target: parseFloat($('#target').value) || 0 })).text); }
   catch (err) { out.hidden = true; throw err; }
 });
 $('#cmpBtn').onclick = (e) => run(e.target, async () => {
   const out = $('#cmpOut');
   if ($('#cmpA').value === $('#cmpB').value) return toast('Екі түрлі материалды таңдаңыз.');
-  loading(out);
+  loading(out, 'Салыстыру дайындалып жатыр…');
   try { md(out, (await post('/api/compare', { a: $('#cmpA').value, b: $('#cmpB').value })).text); }
   catch (err) { out.hidden = true; throw err; }
 });
 
+/* ---------- Материалдар каталогы ---------- */
+function renderCatalog() {
+  $('#catalog').innerHTML = '';
+  $('#catNote').textContent = $('#matNote').textContent;
+  materials.forEach((m) => {
+    const c = el('div', 'cat-card');
+    c.append(el('div', `cat-tex mat-${m.id}`), el('strong', '', m.name),
+      el('span', '', `λ = ${m.lambda} Вт/(м·°С)`), el('span', '', `ρ ≈ ${m.density} кг/м³`), el('span', '', `Беріктік: ${m.strength}`));
+    $('#catalog').append(c);
+  });
+}
+
 /* ---------- Іске қосу ---------- */
-(async function init() {
+async function init() {
   try {
     if (!(await api('/api/health')).hasKey) toast('GEMINI_API_KEY көрсетілмеген: .env файлын толтырыңыз (README.md қараңыз).');
     ({ modules } = await api('/api/syllabus'));
@@ -219,7 +231,12 @@ $('#cmpBtn').onclick = (e) => run(e.target, async () => {
   renderTiles();
   materials.forEach((m) => { $('#cmpA').append(new Option(m.name, m.id)); $('#cmpB').append(new Option(m.name, m.id)); });
   if ($('#cmpB').options.length > 1) $('#cmpB').selectedIndex = 1;
-  renderLayers(); renderWall();
+  renderLayers(); renderWall(); renderCatalog();
   getMod(currentId) ? selectModule(currentId) : renderChips();
   try { (await api(`/api/history/${sessionId}`)).messages.forEach((m) => addMsg(m.role, m.text)); } catch (e) { toast(e.message); }
-})();
+  $('#boot').hidden = true;
+}
+
+
+/* ---------- Авторизациясыз іске қосу ---------- */
+init();

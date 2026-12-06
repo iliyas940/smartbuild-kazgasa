@@ -12,6 +12,7 @@
 <link rel="stylesheet" href="style.css">
 </head>
 <body>
+<div class="boot" id="boot">Жүктелуде… Алғашқы ашылу 30–60 секундқа созылуы мүмкін, күте тұрыңыз.</div>
 <header class="head">
   <div class="brand"><span class="stamp" aria-hidden="true"></span><div><strong>SmartBuild KazGASA</strong><small>Құрылыс материалдары</small></div></div>
   <nav class="tabs" aria-label="Бөлімдер">
@@ -65,6 +66,7 @@
     <div class="sheet">
       <h3>Қабырға қабаттары: жылу кедергісі</h3>
       <p class="hint">Қабаттарды ішкі жағынан сыртқа қарай реттеңіз. R = Σ d/λ + R<sub>ішкі</sub> + R<sub>сыртқы</sub> (0,115 және 0,043).</p>
+      <p class="hint">Бірліктер: қалыңдық d мм-мен енгізіледі (есепте метрге ауысады); λ — Вт/(м·°С); R — м²·°С/Вт; U — Вт/(м²·°С).</p>
       <div id="layers"></div>
       <div class="actions"><button class="btn" id="addLayer">Қабат қосу</button>
         <label class="inline">Мақсатты R <input type="number" id="target" value="3.2" step="0.1" min="0"></label></div>
@@ -79,6 +81,22 @@
       <div class="actions"><select id="cmpA"></select><select id="cmpB"></select>
         <button class="btn primary" id="cmpBtn">Салыстыр</button></div>
       <div class="sheet inner" id="cmpOut" hidden aria-live="polite"></div>
+    </div>
+    <div class="sheet">
+      <h3>Материалдар каталогы</h3>
+      <p class="hint" id="catNote"></p>
+      <div class="cat" id="catalog"></div>
+    </div>
+    <div class="sheet">
+      <h3>Пайдалы сілтемелер</h3>
+      <ul class="links">
+        <li><a href="https://www.knauf.com" target="_blank" rel="noopener">Knauf</a>: гипсокартон мен құрғақ қоспалар өндірушісі</li>
+        <li><a href="https://www.rockwool.com" target="_blank" rel="noopener">ROCKWOOL</a>: минерал мақта (жылу оқшаулау)</li>
+        <li><a href="https://www.holcim.com" target="_blank" rel="noopener">Holcim</a>: цемент және бетон</li>
+        <li><a href="https://www.saint-gobain.com" target="_blank" rel="noopener">Saint-Gobain</a>: құрылыс материалдары мен әйнек</li>
+        <li><a href="https://adilet.zan.kz" target="_blank" rel="noopener">Әділет</a>: ҚР нормативтік-құқықтық актілері</li>
+      </ul>
+      <p class="hint">Сілтемелер ақпарат үшін берілген, жарнама емес.</p>
     </div>
   </section>
 </main>
