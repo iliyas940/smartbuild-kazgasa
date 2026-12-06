@@ -1,0 +1,94 @@
+<!DOCTYPE html>
+<html lang="kk">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SmartBuild KazGASA</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Roboto+Condensed:wght@600;700&family=Source+Sans+3:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github.min.css">
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.css">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="head">
+  <div class="brand"><span class="stamp" aria-hidden="true"></span><div><strong>SmartBuild KazGASA</strong><small>Құрылыс материалдары</small></div></div>
+  <nav class="tabs" aria-label="Бөлімдер">
+    <button data-view="modules" class="active">Дәрістер</button>
+    <button data-view="chat">Gemini чат</button>
+    <button data-view="lab">Лаборатория</button>
+  </nav>
+  <button class="btn ghost" id="themeBtn" type="button">Қараңғы тема</button>
+</header>
+
+<main class="wrap">
+  <section class="view active" id="view-modules">
+    <p class="hint">Модульді таңдаңыз: әр плитка — материалдың үлгісі.</p>
+    <div class="tiles" id="tiles"></div>
+    <div id="modBody" hidden>
+      <h2 id="modTitle"></h2>
+      <ul class="topics" id="modTopics"></ul>
+      <div class="sheet"><h3>Дәріс конспектісі</h3><div class="md" id="modNotes"></div></div>
+      <div class="actions">
+        <button class="btn primary" data-gen="explain">Бұл тақырыпты түсіндір</button>
+        <button class="btn" data-gen="summary">Қысқаша конспект</button>
+        <button class="btn" data-gen="cases">Құрылыс кейстері</button>
+        <button class="btn primary" id="quizBtn">Тест сұрағын құрастыр</button>
+      </div>
+      <div class="sheet" id="genOut" hidden aria-live="polite"></div>
+      <div class="sheet" id="quizBox" hidden></div>
+      <details class="sheet">
+        <summary>Дәріс мәтінін қосу</summary>
+        <p class="hint">Мәтінді қойыңыз немесе .txt / .md файлын таңдаңыз. Gemini осыған сүйеніп жауап береді.</p>
+        <textarea id="noteText" rows="6" placeholder="Дәріс конспектісінің мәтіні"></textarea>
+        <div class="actions"><input type="file" id="noteFile" accept=".txt,.md,text/plain,text/markdown">
+          <button class="btn" id="noteAppend">Қосу</button><button class="btn" id="noteReplace">Ауыстыру</button></div>
+      </details>
+    </div>
+  </section>
+
+  <section class="view" id="view-chat">
+    <div class="chat-head">
+      <label>Тақырып <select id="chatModule"><option value="">Жалпы (контекстсіз)</option></select></label>
+      <button class="btn" id="clearChat">Тарихты тазалау</button>
+    </div>
+    <div class="chips" id="chips"></div>
+    <div class="messages" id="messages" aria-live="polite"></div>
+    <form class="composer" id="composer">
+      <textarea id="input" rows="1" maxlength="4000" placeholder="Сұрағыңызды жазыңыз (қазақша немесе орысша)"></textarea>
+      <button class="btn primary" type="submit" id="send">Жіберу</button>
+    </form>
+  </section>
+
+  <section class="view" id="view-lab">
+    <div class="sheet">
+      <h3>Қабырға қабаттары: жылу кедергісі</h3>
+      <p class="hint">Қабаттарды ішкі жағынан сыртқа қарай реттеңіз. R = Σ d/λ + R<sub>ішкі</sub> + R<sub>сыртқы</sub> (0,115 және 0,043).</p>
+      <div id="layers"></div>
+      <div class="actions"><button class="btn" id="addLayer">Қабат қосу</button>
+        <label class="inline">Мақсатты R <input type="number" id="target" value="3.2" step="0.1" min="0"></label></div>
+      <div class="wall" id="wall" aria-label="Қабырға қимасы"></div>
+      <div class="result" id="calc"></div>
+      <div class="actions"><button class="btn primary" id="wallAsk">Gemini-ден сараптама сұра</button></div>
+      <div class="sheet inner" id="wallOut" hidden aria-live="polite"></div>
+      <p class="hint" id="matNote"></p>
+    </div>
+    <div class="sheet">
+      <h3>Екі материалды салыстыру</h3>
+      <div class="actions"><select id="cmpA"></select><select id="cmpB"></select>
+        <button class="btn primary" id="cmpBtn">Салыстыр</button></div>
+      <div class="sheet inner" id="cmpOut" hidden aria-live="polite"></div>
+    </div>
+  </section>
+</main>
+<div class="toast" id="toast" role="alert" hidden></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/marked/12.0.2/marked.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/dompurify/3.1.6/purify.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/katex.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/KaTeX/0.16.9/contrib/auto-render.min.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

@@ -1,0 +1,10 @@
+{
+  "name": "smartbuild-kazgasa",
+  "version": "1.0.0",
+  "description": "SmartBuild KazGASA — «Құрылыс материалдары» пәніне арналған Gemini көмекшісі",
+  "type": "module",
+  "main": "server.js",
+  "scripts": { "start": "node server.js", "dev": "node --watch server.js" },
+  "engines": { "node": ">=18" },
+  "dependencies": { "@google/genai": "^1.0.0", "dotenv": "^16.4.5", "express": "^4.19.2" }
+}

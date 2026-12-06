@@ -1,0 +1,13 @@
+{
+  "note": "Анықтамалық шамамен мәндер. Нақты есеп үшін ҚР нормативтік құжаттары мен өндіруші паспортын қолданыңыз.",
+  "materials": [
+    { "id": "plaster", "name": "Цемент-құм сылақ", "lambda": 0.93, "density": 1800, "strength": "М50–М100" },
+    { "id": "brick", "name": "Керамикалық кірпіш", "lambda": 0.81, "density": 1800, "strength": "М100–М200" },
+    { "id": "aerated", "name": "Газбетон (D500)", "lambda": 0.14, "density": 500, "strength": "B2.5" },
+    { "id": "concrete", "name": "Темірбетон", "lambda": 2.04, "density": 2500, "strength": "B20–B40" },
+    { "id": "mineralwool", "name": "Минерал мақта", "lambda": 0.04, "density": 100, "strength": "—" },
+    { "id": "eps", "name": "Пенополистирол (EPS)", "lambda": 0.038, "density": 25, "strength": "—" },
+    { "id": "wood", "name": "Қарағай (талшық бойымен емес)", "lambda": 0.14, "density": 500, "strength": "~ 30 МПа иілуге" },
+    { "id": "gkl", "name": "Гипсокартон", "lambda": 0.21, "density": 800, "strength": "—" }
+  ]
+}
