@@ -73,8 +73,9 @@ async function findModule(id) {
   return (await getSyllabus()).modules.find((m) => m.id === id) || null;
 }
 
-/* ---------- API ---------- */
 app.get('/api/health', (_q, res) => res.json({ ok: true, model: MODEL, hasKey: Boolean(ai) }));
+
+/* ---------- API ---------- */
 app.get('/api/syllabus', wrap(async (_q, res) => res.json(await getSyllabus())));
 app.get('/api/materials', wrap(async (_q, res) => res.json(await readJson(MATERIALS, { materials: [] }))));
 
