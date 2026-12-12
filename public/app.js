@@ -18,7 +18,7 @@ async function api(url, opts = {}) {
   try { res = await fetch(url, { headers: { 'Content-Type': 'application/json' }, ...opts }); }
   catch { throw new Error('Серверге қосылу мүмкін болмады. Сервердің жұмыс істеп тұрғанын тексеріңіз.'); }
   const data = await res.json().catch(() => ({}));
-  if (!res.ok) throw new Error(data.error || `Қате ${res.status}`);
+  if (!res.ok) { if (data.auth) showLogin(); throw new Error(data.error || `Қате ${res.status}`); }
   return data;
 }
 const post = (url, body) => api(url, { method: 'POST', body: JSON.stringify(body) });
@@ -234,9 +234,21 @@ async function init() {
   renderLayers(); renderWall(); renderCatalog();
   getMod(currentId) ? selectModule(currentId) : renderChips();
   try { (await api(`/api/history/${sessionId}`)).messages.forEach((m) => addMsg(m.role, m.text)); } catch (e) { toast(e.message); }
-  $('#boot').hidden = true;
 }
 
 
-/* ---------- Авторизациясыз іске қосу ---------- */
-init();
+/* ---------- Кіру ---------- */
+let booted = false;
+function showLogin() { $('#boot').hidden = true; $('#login').hidden = false; $('#logoutBtn').hidden = true; $('#lUser').focus(); }
+async function afterLogin() {
+  $('#boot').hidden = true; $('#login').hidden = true; $('#logoutBtn').hidden = false;
+  if (!booted) { booted = true; await init(); }
+}
+$('#loginForm').onsubmit = async (e) => {
+  e.preventDefault(); $('#lErr').textContent = ''; $('#lBtn').disabled = true;
+  try { await post('/api/login', { user: $('#lUser').value.trim(), password: $('#lPass').value }); $('#lPass').value = ''; await afterLogin(); }
+  catch (err) { $('#lErr').textContent = err.message; }
+  finally { $('#lBtn').disabled = false; }
+};
+$('#logoutBtn').onclick = async () => { try { await post('/api/logout', {}); } catch { /* елеусіз */ } location.reload(); };
+(async () => { try { await api('/api/me'); await afterLogin(); } catch { showLogin(); } })();
