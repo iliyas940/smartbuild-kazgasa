@@ -122,5 +122,3 @@ textarea{width:100%;resize:vertical}
 .mat-steel{background:#8c99a3 repeating-linear-gradient(90deg,#fff3 0 2px,transparent 2px 6px)}
 .mat-glass{background:#bfe3ea linear-gradient(135deg,#fff8 0 25%,transparent 25% 50%,#fff8 50% 75%,transparent 75%) 0 0/24px 24px}
 .mat-granite{background:#6e6a68 radial-gradient(#fff5 1px,transparent 1.4px) 0 0/6px 6px,radial-gradient(#0004 1.5px,transparent 2px) 3px 3px/9px 9px}
-
-[hidden]{display:none!important}
