@@ -3,6 +3,7 @@ import express from 'express';
 import fs from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
+import crypto from 'node:crypto';
 import { GoogleGenAI } from '@google/genai';
 
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
@@ -25,14 +26,15 @@ const wrap = (fn) => (req, res, next) => fn(req, res).catch(next);
 const readJson = async (f, d) => { try { return JSON.parse(await fs.readFile(f, 'utf8')); } catch { return d; } };
 const getSyllabus = () => readJson(SYLLABUS, { modules: [] });
 const getMaterials = async () => (await readJson(MATERIALS, { materials: [] })).materials;
+const userFile = (user) => path.join(CHATS, `user_${String(user).replace(/[^\w-]/g, '')}.json`);
 const chatFile = (sid) => {
   if (typeof sid !== 'string' || !/^[\w-]{8,64}$/.test(sid)) throw new HttpError(400, 'Сессия идентификаторы дұрыс емес.');
   return path.join(CHATS, `${sid}.json`);
 };
 
-const BASE_SYSTEM = `Сен — ҚАЗБСҚА (КазГАСА) студенттеріне арналған «Құрылыс материалдары» пәнінің оқытушы-көмекшісісің.
+const BASE_SYSTEM = `LANGUAGE RULE (highest priority): always reply in the same language as the user's LAST message. If the user writes in Russian, answer fully in Russian (Отвечай по-русски); if in Kazakh, answer in Kazakh. These instructions and the lecture notes are written in Kazakh, but that must NOT decide the answer language. Translate terms from the notes when needed.\n\nСен — ҚАЗБСҚА (КазГАСА) студенттеріне арналған «Құрылыс материалдары» пәнінің оқытушы-көмекшісісің.
 Ережелер:
-- Қолданушы қай тілде (қазақ немесе орыс) жазса, сол тілде жауап бер. Терминдердің орысша/ағылшынша баламасын қажет жерде жақшада көрсет.
+- Жауап тілі қолданушының соңғы хабарламасының тілімен бірдей болсын (орысша сұраққа орысша, қазақша сұраққа қазақша). Терминдердің орысша/ағылшынша баламасын қажет жерде жақшада көрсет.
 - Түсінікті және нақты жаз: алдымен анықтама, содан кейін қасиеттері, қолдану аймағы және практикалық мысал.
 - Сандық мәндерді (тығыздық, беріктік, жылу өткізгіштік) шамамен екенін ескертіп бер; нақты жобада ҚР нормативтік құжаттары мен өндіруші паспорты бойынша тексеру керегін айт. Норма нөмірлерін ойдан шығарма.
 - Қазақстан жағдайын ескер: қатаң континенттік климат, аяз, сейсмикалық аймақтар.
@@ -73,7 +75,49 @@ async function findModule(id) {
   return (await getSyllabus()).modules.find((m) => m.id === id) || null;
 }
 
+/* ---------- Кіру (тест аккаунты) ---------- */
+const TEST_USER = process.env.TEST_USER || 'test';
+const TEST_PASSWORD = process.env.TEST_PASSWORD || 'test123';
+// REQUIRE_LOGIN=true болса, кіру беті қосылады. Әдепкіде кіру талап етілмейді.
+const REQUIRE_LOGIN = String(process.env.REQUIRE_LOGIN || 'false').toLowerCase() === 'true';
+const sessions = new Map(); // токен -> пайдаланушы аты
+const sha = (s) => crypto.createHash('sha256').update(String(s)).digest();
+const same = (a, b) => crypto.timingSafeEqual(sha(a), sha(b));
+const getCookie = (req, name) => {
+  const c = (req.headers.cookie || '').split(';').map((s) => s.trim()).find((s) => s.startsWith(`${name}=`));
+  return c ? decodeURIComponent(c.slice(name.length + 1)) : null;
+};
+app.post('/api/login', wrap(async (req, res) => {
+  const { user, password } = req.body || {};
+  await new Promise((r) => setTimeout(r, 400)); // тақау күшпен іріктеуді баяулату
+  if (!same(user ?? '', TEST_USER) || !same(password ?? '', TEST_PASSWORD)) throw new HttpError(400, 'Логин немесе құпиясөз қате.');
+  const token = crypto.randomBytes(24).toString('hex');
+  sessions.set(token, TEST_USER);
+  res.setHeader('Set-Cookie', `sb_auth=${token}; HttpOnly; SameSite=Lax; Path=/; Max-Age=86400`);
+  res.json({ ok: true, user: TEST_USER });
+}));
+app.post('/api/logout', (req, res) => {
+  sessions.delete(getCookie(req, 'sb_auth'));
+  res.setHeader('Set-Cookie', 'sb_auth=; HttpOnly; SameSite=Lax; Path=/; Max-Age=0');
+  res.json({ ok: true });
+});
 app.get('/api/health', (_q, res) => res.json({ ok: true, model: MODEL, hasKey: Boolean(ai) }));
+app.use('/api', (req, res, next) => {
+  if (!REQUIRE_LOGIN && req.path !== '/login' && req.path !== '/logout') {
+    // Кірусіз режим: әр келушіге жеке чат тарихы үшін анонимді идентификатор беріледі
+    let v = getCookie(req, 'sb_visitor');
+    if (!/^[a-f0-9]{32}$/.test(v || '')) {
+      v = crypto.randomBytes(16).toString('hex');
+      res.setHeader('Set-Cookie', `sb_visitor=${v}; HttpOnly; SameSite=Lax; Path=/; Max-Age=31536000`);
+    }
+    req.user = `guest_${v}`;
+    return next();
+  }
+  const user = sessions.get(getCookie(req, 'sb_auth'));
+  if (!user) return res.status(401).json({ error: 'Жүйеге кіріңіз.', auth: true });
+  req.user = user; next();
+});
+app.get('/api/me', (req, res) => res.json({ user: req.user, login: REQUIRE_LOGIN }));
 
 /* ---------- API ---------- */
 app.get('/api/syllabus', wrap(async (_q, res) => res.json(await getSyllabus())));
@@ -92,17 +136,19 @@ app.post('/api/syllabus/:id/notes', wrap(async (req, res) => {
   res.json({ ok: true, module: mod });
 }));
 
-app.get('/api/history/:sid', wrap(async (req, res) => res.json({ messages: await readJson(chatFile(req.params.sid), []) })));
-app.delete('/api/history/:sid', wrap(async (req, res) => { await fs.rm(chatFile(req.params.sid), { force: true }); res.json({ ok: true }); }));
+app.get('/api/history/:sid', wrap(async (req, res) => res.json({ messages: await readJson(userFile(req.user), []) })));
+app.delete('/api/history/:sid', wrap(async (req, res) => { await fs.rm(userFile(req.user), { force: true }); res.json({ ok: true }); }));
 
 app.post('/api/chat', wrap(async (req, res) => {
   const { sessionId, moduleId } = req.body || {};
   const message = String(req.body?.message || '').trim();
   if (!message) throw new HttpError(400, 'Хабарлама бос.');
   if (message.length > 4000) throw new HttpError(413, 'Хабарлама тым ұзын (максимум 4000 таңба).');
-  const file = chatFile(sessionId);
+  const file = userFile(req.user);
   const history = await readJson(file, []);
   const contents = [...history, { role: 'user', text: message }].slice(-MAX_CONTEXT).map((m) => ({ role: m.role, parts: [{ text: m.text }] }));
+  const last = contents[contents.length - 1].parts[0];
+  last.text += '\n\n[Reply in the same language as the message above: Russian → Russian, Kazakh → Kazakh.]';
   const reply = await askGemini(contents, buildSystem(await findModule(moduleId)));
   history.push({ role: 'user', text: message, moduleId: moduleId || null, ts: Date.now() }, { role: 'model', text: reply, ts: Date.now() });
   await fs.mkdir(CHATS, { recursive: true });
